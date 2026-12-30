@@ -1,9 +1,15 @@
 // Perspective projection for browsers without hardware graphics.
 import {at,pts,wrap,type Car,type Point} from './drive.ts'
 export async function lite(canvas:HTMLCanvasElement){
- const g=canvas.getContext('2d')!
+ const background=document.createElement('canvas')
+ const ctx=canvas.getContext('2d',{alpha:false})!
+ let g=background.getContext('2d',{alpha:false})!,lastView=''
  const [ember,tide]=await Promise.all(['ember','tide'].map(async name=>{let img=new Image();img.src='./'+name+'.png';await img.decode();return img}))
- document.querySelector('header small')!.textContent='KORAL BEND  /  PRACTICE · LITE'
+ const fleet=[0,218,74,326,143,0,31].map((angle,i)=>{
+  const image=document.createElement('canvas');image.width=512;image.height=384
+  const pen=image.getContext('2d')!;pen.filter=i===5?'grayscale(1) brightness(1.45)':'hue-rotate('+angle+'deg)'
+  pen.drawImage(tide,0,0,512,384);return image
+ })
  type P={x:number,y:number,k:number}
  function poly(color:string,...v:P[]){
   g.fillStyle=color;g.beginPath();for(let p of v)g.lineTo(p.x,p.y);g.closePath();g.fill();g.strokeStyle=color;g.lineWidth=.7;g.stroke()
@@ -11,15 +17,19 @@ export async function lite(canvas:HTMLCanvasElement){
  function oval(x:number,y:number,w:number,h:number,color:string){
   g.fillStyle=color;g.beginPath();g.ellipse(x,y,w,h,0,0,7);g.fill()
  }
- return (c:Car,lead:Point,cockpit:boolean,quality:number)=>{
+ return (c:Car,cars:(Point&{id:number})[],cockpit:boolean,quality:number)=>{
   const w=innerWidth,h=innerHeight,m=w/2,H=h*.383,f=Math.min(h*.86,w*.95),ratio=Math.min(quality,devicePixelRatio)
   if(canvas.width!==Math.floor(w*ratio)||canvas.height!==Math.floor(h*ratio)){canvas.width=w*ratio;canvas.height=h*ratio}
-  g.setTransform(ratio,0,0,ratio,0,0)
   const ang=c.a-c.slip*.65,dx=Math.sin(ang),dy=Math.cos(ang),dist=cockpit?0:6.7,elev=cockpit?1.1:2.8
   function project(v:Point,z=0){
    const x=v.x-c.x,y=v.y-c.y,d=x*dx+y*dy+dist,k=f/Math.max(.22,d)
    return {x:m+(x*dy-y*dx)*k,y:H+(elev-z)*k,k:d<.2?-1:k}
   }
+  const view=[c.x,c.y,ang,cockpit,w,h,ratio].join('/')
+  if(view!==lastView){
+  lastView=view;g=background.getContext('2d')!
+  if(background.width!==canvas.width||background.height!==canvas.height){background.width=canvas.width;background.height=canvas.height}
+  g.setTransform(ratio,0,0,ratio,0,0)
   let grad=g.createLinearGradient(0,0,0,H);grad.addColorStop(0,'#388fe6');grad.addColorStop(1,'#def6ff');g.fillStyle=grad;g.fillRect(0,0,w,h)
   for(let j=0;j<10;j++){
    let x=((.143*j-ang*.18)%1+1)%1*w,y=H*(.32+.19*(j%4))
@@ -32,8 +42,9 @@ export async function lite(canvas:HTMLCanvasElement){
   }
   g.fillStyle='#71a842';g.fillRect(0,H,w,h-H)
   const dir=c.wrong?-1:1
-  for(let j=125;j>=-14;j--){
-   const i=wrap(c.i+j*dir),n=wrap(i+dir),p=pts[i],q=pts[n]
+  for(let j=120;j>=-14;){
+   const stride=j>58?4:j>28?2:1
+   const i=wrap(c.i+j*dir),n=wrap(i+stride*dir),p=pts[i],q=pts[n];j-=stride
    const A=(d:number,z=0)=>project(at(i,d),z),B=(d:number,z=0)=>project(at(n,d),z)
    if(A(0).k<0&&B(0).k<0)continue
    const band=(l:number,r:number,color:string,u=l,v=r)=>poly(color,A(l),A(r),B(v),B(u))
@@ -73,11 +84,14 @@ export async function lite(canvas:HTMLCanvasElement){
     }
    }
   }
-  function car(img:HTMLImageElement,t:P){
+  }
+  g=ctx;g.setTransform(1,0,0,1,0,0);g.drawImage(background,0,0);g.setTransform(ratio,0,0,ratio,0,0)
+  function car(img:CanvasImageSource,t:P){
    if(t.k<0)return
    const k=t.k;oval(t.x,t.y+.54*k,1.33*k,.32*k,'#0b152299');g.drawImage(img,t.x-1.9*k,t.y-1.65*k,3.8*k,2.85*k)
   }
-  const t=project(lead);if(t.k<f/2)car(tide,t)
+  const grid=cars.map(o=>({t:project(o),id:o.id})).filter(({t})=>t.k>0&&t.k<f/2&&t.k>f/190).sort((a,b)=>a.t.k-b.t.k)
+  for(const {t,id} of grid)car(fleet[id],t)
   if(!cockpit){
    let t=project(c);g.save();g.translate(t.x,t.y);g.rotate(c.slip*.28);car(ember,{...t,x:0,y:0});g.restore()
   }else{

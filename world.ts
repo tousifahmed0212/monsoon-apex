@@ -1,3 +1,4 @@
+import {colours} from './race.ts'
 import * as T from 'three'
 import {GLTFLoader} from 'three/examples/jsm/loaders/GLTFLoader.js'
 import {at,pts,N,wrap,nearest, type Car} from './drive.ts'
@@ -108,19 +109,21 @@ export async function world(canvas:HTMLCanvasElement){
   for(let k=0;k<2;k++){tmp.rotation.y=i+k*Math.PI/2;tmp.updateMatrix();trees.setMatrixAt(count++,tmp.matrix)}
  }
  trees.count=count;scene.add(trees)
- const player=(await new GLTFLoader().loadAsync('./apex.glb')).scene,other=player.clone()
- other.traverse(o=>{if(o instanceof T.Mesh&&o.material.name==='Solar'){o.material=o.material.clone();o.material.color.setHex(0x00bdff)}})
+ const player=(await new GLTFLoader().loadAsync('./apex.glb')).scene
+ const others=colours.slice(0,7).map(color=>{const other=player.clone()
+ other.traverse(o=>{if(o instanceof T.Mesh&&o.material.name==='Solar'){o.material=o.material.clone();o.material.color.set(color)}});return other})
  const shadow=texture(128,128,g=>{let r=g.createRadialGradient(64,64,12,64,64,64);r.addColorStop(0,'#000e');r.addColorStop(.63,'#0009');r.addColorStop(1,'#0000');g.fillStyle=r;g.fillRect(0,0,128,128)})
- for(let obj of [player,other]){
+ for(let obj of [player,...others]){
   scene.add(obj);const blob=new T.Mesh(new T.PlaneGeometry(3.6,6.3),new T.MeshBasicMaterial({map:shadow,transparent:true,depthWrite:false}));blob.rotation.x=-Math.PI/2;blob.position.y=.047;obj.add(blob)
  }
  let ratio=0
- return (c:Car,lead:ReturnType<typeof at>,cockpit:boolean,quality:number)=>{
+ return (c:Car,cars:(ReturnType<typeof at>&{id:number})[],cockpit:boolean,quality:number)=>{
   if(ratio!==quality||canvas.clientWidth!==innerWidth||canvas.clientHeight!==innerHeight||cam.aspect!==innerWidth/innerHeight){
    ratio=quality;renderer.setPixelRatio(Math.min(devicePixelRatio,ratio));renderer.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()
   }
   player.position.set(c.x,.015,-c.y);player.rotation.y=-c.a
-  other.position.set(lead.x,.015,-lead.y);other.rotation.y=-lead.a
+  for(const obj of others)obj.visible=false
+  for(const lead of cars){const other=others[lead.id];other.visible=true;other.position.set(lead.x,.015,-lead.y);other.rotation.y=-lead.a}
   let a=c.a-c.slip*.78,x=Math.sin(a),z=-Math.cos(a),dist=cockpit?-.3:6.45+Math.max(0,1.24-cam.aspect)*3.2
   cam.position.set(c.x-x*dist,cockpit?1.04:2.56,-c.y-z*dist)
   cam.lookAt(c.x+x*10,cockpit?.55:.14,-c.y+z*10);dome.position.copy(cam.position);renderer.render(scene,cam)

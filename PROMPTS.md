@@ -17,3 +17,12 @@
 > Start now: give a brief plan, then build stage 1.
 
 Remaining brief summarized — test and checkpoint each stage before proceeding to seven AI rivals, dynamic rain and tyres, graphics and optional private rooms. Support keyboard, gamepad and touch. Supply a public build, credits, source, prompt log and submission copy. No third-party remix prompt was used.
+
+30 December 2026 — Stage 1 playtest feedback
+
+> every single thing it working fine
+
+Next stage from the original brief
+
+> 2. Racing vs AI: 7 opponents, Easy/Medium/Hard, 3 laps, overtaking,
+>    countdown, lap and sector times, positions, results and restart.
