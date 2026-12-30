@@ -1,0 +1,18 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover"><title>Monsoon Apex • Koral Bend</title><link rel="stylesheet" href="./style.css"></head>
+<body><canvas id="view"></canvas>
+<header><div class="logo"><i></i>MONSOON <b>APEX</b></div><small>KORAL BEND &nbsp; / &nbsp; FREE PRACTICE</small></header>
+<nav><span id="fps"></span><button id="camera" aria-label="Change camera"><svg viewBox="0 0 24 24"><path d="M3 7h4l2-3h6l2 3h4v13H3Z"/><circle cx="12" cy="13" r="4"/></svg></button><button id="pause" aria-label="Pause and settings"><svg viewBox="0 0 24 24"><path d="M8 4v16m8-16v16" stroke-width="4"/></svg></button></nav>
+<canvas id="map" width="400" height="370"></canvas>
+<div id="notice"></div>
+<section><div id="meter"><div id="rev"></div></div><div class="digits"><strong id="speed">0</strong><em id="gear">N</em></div><small>KM/H &nbsp; &nbsp; &nbsp; &nbsp; GEAR</small></section>
+<div id="hint"><kbd>W</kbd> Accelerate &nbsp; <kbd>S</kbd> Brake &nbsp; <kbd>A</kbd> <kbd>D</kbd> Steer &nbsp; <kbd>Space</kbd> Drift</div>
+<div id="touch"><button data-k="KeyA">◀</button><button data-k="KeyD">▶</button><span></span><button data-k="Space">Drift</button><button data-k="KeyS">Brake</button><button data-k="KeyW">Gas</button></div>
+<dialog id="menu"><small>KORAL BEND &nbsp; / &nbsp; 2.10 KM</small><h1>Practice paused</h1>
+<p>Catch the blue car. Stay close behind for a slipstream boost, then pull alongside to pass. Enter the pits on the right before the main straight.</p>
+<p>WASD or arrows to drive · Space to drift · C camera · R reset · Esc pause · M mute</p>
+<p>Gamepad · Left stick to steer, triggers to drive and brake, A to drift, Y for camera, X to reset, Start to pause.</p>
+<label>Resolution <select id="quality"><option>Auto</option><option>Low</option><option>Medium</option><option>High</option></select></label>
+<label>Sound <input id="sound" type="checkbox" checked></label><label>Show FPS <input id="debug" type="checkbox"></label>
+<footer><button id="resume">Resume</button><button id="reset">Reset car</button><button id="restart">Restart</button></footer></dialog>
+<div id="loading"><div class="logo"><i></i>MONSOON <b>APEX</b></div><progress></progress><span id="status">Preparing Koral Bend</span></div>
+<script type="module" src="./main.ts"></script></body></html>

@@ -1,0 +1,19 @@
+# Prompt log
+30 December 2026 — Initial player brief, selected verbatim excerpts
+
+> Build "Monsoon Apex", an original open-wheel racing game that runs
+> smoothly in a browser, for the 12 Days of Astra challenge. It will be
+> judged mainly on technical quality.
+
+> Use our own cars, teams, drivers and track.
+
+> Three.js (WebGL2), TypeScript and Vite, built as a static site. No
+> installation or sign-in for players. Deploy to ChatGPT Sites and GitHub
+> Pages.
+
+> 1. Driving: acceleration, braking, grip, drifting, slipstream, slower
+>    off-track, collisions. One well-designed track with a pit lane.
+
+> Start now: give a brief plan, then build stage 1.
+
+Remaining brief summarized — test and checkpoint each stage before proceeding to seven AI rivals, dynamic rain and tyres, graphics and optional private rooms. Support keyboard, gamepad and touch. Supply a public build, credits, source, prompt log and submission copy. No third-party remix prompt was used.
