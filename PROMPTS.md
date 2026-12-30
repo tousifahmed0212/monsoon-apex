@@ -26,3 +26,11 @@ Next stage from the original brief
 
 > 2. Racing vs AI: 7 opponents, Easy/Medium/Hard, 3 laps, overtaking,
 >    countdown, lap and sector times, positions, results and restart.
+
+30 December 2026 — Stage 2 player feedback emphasized the visual quality of the finished game and confirmed the second playtest.
+
+Stage 3 from the original brief
+
+> 3. Signature feature: monsoon weather. Rain starts mid-race, puddles
+>    reduce grip, tyres throw spray, the wet road reflects light and a dry
+>    line slowly forms. Pit for wet or dry tyres. AI reacts too.

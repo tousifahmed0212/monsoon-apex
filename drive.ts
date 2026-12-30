@@ -27,7 +27,7 @@ export function spawn(i=0){return {...at(i),i,v:0,steer:0,slip:0,hit:0,draft:fal
 export type Car=ReturnType<typeof spawn>
 export function pace(m:number){return {...at(m/ds,1.35),v:29}}
 export const tick=1/120
-export function step(c:Car,gas:number,brake:number,turn:number,drift:boolean,lead?:Point&{v:number}){
+export function step(c:Car,gas:number,brake:number,turn:number,drift:boolean,lead?:Point&{v:number},traction=1){
  const h=tick,dx=Math.sin(c.a),dy=Math.cos(c.a)
  let {index,p,d}=nearest(c,c.i)
  c.travel+=(wrap(index-c.i+Math.floor(N/2))-Math.floor(N/2))*ds
@@ -56,11 +56,11 @@ export function step(c:Car,gas:number,brake:number,turn:number,drift:boolean,lea
   }
  }
  c.steer+=(turn-c.steer)*h*9
- const slide=drift&&c.v>12,grip=c.grass?.52:1
- const force=gas*(13-.095*c.v)+(c.draft?3:0)-brake*23*grip-1.25-.00072*c.v*c.v-(c.grass?.46*c.v:0)-(slide?5:0)
+ const slide=drift&&c.v>12,grip=(c.grass?.52:1)*traction
+ const force=gas*traction*(13-.095*c.v)+(c.draft?3:0)-brake*23*grip-1.25-.00072*c.v*c.v-(c.grass?.46*c.v:0)-(slide?5:0)
  c.v=clamp(c.v+force*h,0,c.pit?22.2:84)
  const yaw=c.steer*Math.min(c.v*.085,1.53,36/Math.max(1,c.v))*grip
  c.a+=yaw*h*(slide?1.32:1)
- c.slip+=((slide?.46:.052)*c.steer*clamp(c.v/18)-c.slip)*h*(slide?6:9)*grip
+ c.slip+=((slide?.46:.052+(1-traction)*.38)*c.steer*clamp(c.v/18)-c.slip)*h*(slide?6:9)*grip
  c.x+=Math.sin(c.a-c.slip)*c.v*h;c.y+=Math.cos(c.a-c.slip)*c.v*h
 }

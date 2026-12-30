@@ -1,19 +1,20 @@
-# Stage 2 draft
+# Stage 3 draft
+
 ## Description
-Monsoon Apex is an original open-wheel race for eight cars at Koral Bend. Seven computer drivers read the curvature ahead, brake for bends and look for passing space. Racing and practice share a 120 Hz driving simulation. A single track spline powers the circuit geometry, pit lane, minimap, traffic awareness and race timing. The game interpolates nine sector crossings over three laps. Blender supplies both the Three.js model and lightweight fallback renders. The build runs from static hosting.
+Monsoon Apex is a three-lap strategy race on a fictional 2.10 km circuit. A storm moves in as the field approaches its first pit window. Stay out on dry tyres or lose time in the pits for better grip? Seven computer drivers make their own calls. The 120 Hz simulation samples the car’s position against 19 puddles and a gradually drying line. Rainfall, standing water and tyre choice affect acceleration, cornering and braking. Three.js renders an original Blender car, generated skies and reflective asphalt. A lightweight Canvas mode shares the same physics and timing. Both versions run as static sites.
 
 ## 60-second shot list
-- 00–05 Show the grid, choose Medium and start the countdown.
-- 05–12 Launch in eighth and tuck behind another car.
-- 12–20 Record the slipstream indicator and an overtake. Keep the position visible.
-- 20–28 Switch to cockpit and thread the bends.
-- 28–36 Cut to a sector crossing, then recover from a controlled slide.
-- 36–44 Show a rival passing and the minimap updating.
-- 44–51 Cut to the final lap and cross the finish line.
-- 51–57 Hold on the results and nine sector splits.
-- 57–60 End on the title and public link.
+- 00–05 Open on the storm grid and select Medium.
+- 05–12 Launch in dry conditions and slipstream another car.
+- 12–19 Cut to darkening clouds. Keep the rain warning and wetness meter visible.
+- 19–26 Book wet tyres and follow a rival into the pit lane.
+- 26–32 Show the tyre countdown and the automatic merge.
+- 32–40 Switch to the cockpit and chase a car through spray.
+- 40–47 Cut to the same corner as the rain eases. Show the drying strip and a pass.
+- 47–54 Cross the line and hold on the nine sector times.
+- 54–60 End with the game title, playable link and repository.
 
 ## X draft
-I built Monsoon Apex, a browser racer with an original Blender car, 7 AI rivals and a 2.1 km circuit. Can you climb from eighth to first in three laps? Try it here https://tousifahmed0212.github.io/monsoon-apex/ #12DaysOfAstra
+The rain is coming. Pit for wets or risk one more lap? I built Monsoon Apex, a three-lap browser racer with seven AI rivals and a track that dries unevenly. Try it here https://tousifahmed0212.github.io/monsoon-apex/ #12DaysOfAstra
 
-Update after the weather stage. No post or competition entry has been submitted.
+No competition entry or social post has been submitted.

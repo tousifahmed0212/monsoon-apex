@@ -1,4 +1,5 @@
 import {at,clamp,ds,length,N,nearest,pts,spawn,step,tick,wrap} from './drive.ts'
+import {front,traction,pitPhase,racingLine,smooth} from './weather.ts'
 export const colours=['#19caff','#ffca15','#b98aff','#37eb9a','#ff447a','#eeeeff','#327aff','#deff35']
 export const names=['Sena Orin','Rafi Zain','Ivo Kade','Aya Venn','Kian Lune','Lia Renn','Juno Arik','You']
 export const teams=['Tide','Solway','Violet Arc','Canopy','Rosefin','Nimbus','Delta Nine','Ember']
@@ -16,7 +17,7 @@ const limits=pts.map((_,i)=>{
 })
 function driver(id:number){
  const lane=id%2?2.8:-2.8,m=-6-id*6
- return {id,lane,m,v:0,...at((m+finish)/ds,lane),sectors:[] as number[],laps:[] as number[],last:0,lapStart:0,done:0,pass:0}
+ return {id,lane,m,v:0,wet:false,stops:0,hold:0,service:false,requested:false,entry:0,entryS:0,changed:false,...at((m+finish)/ds,lane),sectors:[] as number[],laps:[] as number[],last:0,lapStart:0,done:0,pass:0}
 }
 type Driver=ReturnType<typeof driver>
 function advance(d:Driver,m:number,t:number){
@@ -38,19 +39,58 @@ export class Race{
  car={...spawn(N-18),...at(N-18,2.8)}
  elapsed=0
  count=360
+ weather=front(0)
+ progress=0
+ surface=traction(0,0,false,this.weather)
  level=1
  constructor(level=1){this.level=level;this.you.m=-24*ds}
  get order(){return [...this.field].sort((a,b)=>a.done||b.done?(a.done||Infinity)-(b.done||Infinity):b.m-a.m)}
  reset(){
-  if(this.count||this.you.done)return
+  if(this.count||this.you.done||this.you.service)return
   const {i,travel}=this.car
   this.car={...spawn(i),travel}
+ }
+ // Entry and exit are assisted. Queue behind the preceding car and stop in a team box.
+ pit(d:Driver){
+  const s=pitPhase(d.m)
+  if(!d.service){
+   if(!d.requested||s< -165||s> -100||d.m<300||d.m>2*length)return false
+   d.service=true;d.entry=d.lane;d.entryS=s;d.changed=false;d.pass=0
+  }
+  if(s>132){d.service=false;d.requested=false;return false}
+  const box=-40+d.id*10
+  const target=s< -75?d.entry+(12-d.entry)*smooth((s-d.entryS)/(-75-d.entryS)):s>72?12-8*smooth((s-72)/60):12
+  d.lane=target
+  const distance=box-s
+  let v=Math.min(22.2,d.v+10*tick)
+  if(!d.changed)v=Math.min(v,Math.sqrt(32*Math.max(0,distance)))
+  if(!d.changed&&distance<=.12){
+   v=0;d.hold+=tick
+   if(d.hold>=2.6){d.wet=!d.wet;d.stops++;d.hold=0;d.changed=true}
+  }
+  for(const o of this.field)if(o.service&&o!==d){
+   const space=gap(o.m-d.m)
+   if(space>0&&space<6)v=Math.min(v,Math.max(0,(space-5)*4))
+  }
+  d.v=v;advance(d,d.m+v*tick,this.elapsed)
+  Object.assign(d,at((d.m+finish)/ds,d.lane))
+  return true
  }
  update(gas:number,brake:number,turn:number,drift:boolean){
   if(this.you.done)return
   if(this.count){this.count--;return}
   this.elapsed+=tick
-  const c=this.car
+  const c=this.car,y=this.you
+  for(const d of this.field)this.progress=Math.max(this.progress,d.m/length)
+  this.weather=front(this.progress)
+  this.surface=traction(c.i,y.lane,y.wet,this.weather)
+  if(y.requested&&!y.service&&y.m>2*length-110)y.requested=false
+  if(!c.wrong&&this.pit(y)){
+   const i=wrap(Math.round((y.m+finish)/ds))
+   Object.assign(c,{x:y.x,y:y.y,a:y.a,v:y.v,i,travel:Math.round((y.m+24*ds)/ds)*ds,pit:true,slip:0,steer:0,grass:false,draft:false,hit:0})
+   for(const b of this.bots)this.move(b)
+   return
+  }
   let lead:Driver|undefined,priority=Infinity
   for(const bot of this.bots){
    if(bot.done)continue
@@ -58,7 +98,7 @@ export class Race{
    const f=x*Math.sin(c.a)+y*Math.cos(c.a),r=x*Math.cos(c.a)-y*Math.sin(c.a)
    if(dist<priority&&((Math.abs(f)<5&&Math.abs(r)<2.1)||(f>0&&Math.abs(r)<2.45))){lead=bot;priority=dist}
   }
-  step(c,gas,brake,turn,drift,lead)
+  step(c,gas,brake,turn,drift,lead,this.surface.grip)
   const {p,d}=nearest(c,c.i,0)
   Object.assign(this.you,{x:c.x,y:c.y,v:c.v,lane:d})
   advance(this.you,c.travel-24*ds+(c.x-p.x)*p.dx+(c.y-p.y)*p.dy,this.elapsed)
@@ -66,9 +106,13 @@ export class Race{
  }
  move(b:Driver){
   if(b.done)return
+  if(!b.service&&b.m>length*.5&&b.m<2*length-110){
+   b.requested=b.wet?this.weather.line>.43&&this.weather.rain<.15:this.weather.water>.42+b.id*.035&&this.weather.line<.4
+  }
+  if(this.pit(b))return
   const i=wrap(Math.floor((b.m+finish)/ds))
   const skill=[.64,.83,1][this.level]*[.91,.96,.88,1,.94,1.025,.98][b.id]
-  let target=limits[i]*skill
+  let target=limits[i]*skill*Math.sqrt(traction(i,b.lane,b.wet,this.weather).grip)
   let ahead:Driver|undefined,space=40
   for(const other of this.field){
    if(other===b||other.done)continue
@@ -79,7 +123,7 @@ export class Race{
    b.pass=ahead.lane>=0?-4.6:4.6
   }
   if(b.pass!==0&&!this.field.some(o=>o!==b&&!o.done&&Math.abs(gap(o.m-b.m))<34))b.pass=0
-  let lane=b.pass||Math.sin(b.m*.013+b.id)*1.15
+  let lane=b.pass||(this.weather.line>.25?racingLine(i):Math.sin(b.m*.013+b.id)*1.15)
   const next=b.lane+clamp(lane-b.lane,-4.2*tick,4.2*tick)
   if(!this.field.some(o=>o!==b&&!o.done&&Math.abs(gap(o.m-b.m))<5.5&&Math.abs(o.lane-next)<2.38&&Math.abs(o.lane-next)<Math.abs(o.lane-b.lane)))b.lane=next
   if(ahead&&space<12)target=Math.min(target,Math.max(0,ahead.v+(space-8)*2))
